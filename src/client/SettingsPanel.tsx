@@ -9,6 +9,7 @@ import {
   EmptyState,
   LoadingState,
   Modal,
+  Skeleton,
   StandaloneSwitch,
   StateDot,
 } from '@kewen/dsh-ui'
@@ -282,7 +283,7 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
     target: 'driver-accessibility' | 'driver-screen' | 'host-screen',
     pane: 'accessibility' | 'screenRecording',
   ) => {
-    if (setup === null) return <span className="cp-cfg-skeleton" aria-hidden="true" />
+    if (setup === null) return <Skeleton shape="pill" width={96} style={{ flex: 'none' }} />
     if (needDriver && !driverInstalled) {
       return (
         <Button size="sm" variant="toolbar" className="cp-cfg-action" disabled>
@@ -360,7 +361,7 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
             description={driverInstalled ? t.driverReadyDesc : t.driverMissingDesc}
             action={
               setup === null ? (
-                <span className="cp-cfg-skeleton" aria-hidden="true" />
+                <Skeleton shape="pill" width={96} style={{ flex: 'none' }} />
               ) : driverInstalled ? (
                 <Badge variant="ok">
                   <CheckIcon size={12} inline={false} />

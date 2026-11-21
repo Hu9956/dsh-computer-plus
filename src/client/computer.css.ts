@@ -314,14 +314,6 @@ export const computerCss = `
   font-size: var(--dsh-text-xs, 11px);
   color: var(--dsw-alias-label-primary);
 }
-.cp-cfg-skeleton {
-  flex: none;
-  width: 96px;
-  height: var(--dsh-control-sm, 28px);
-  border-radius: 999px;
-  corner-shape: round;
-  background: var(--dsh-surface-sunken, var(--dsw-alias-interactive-bg-hover));
-}
 .cp-cfg-action {
   min-width: 108px;
 }

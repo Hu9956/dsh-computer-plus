@@ -87,13 +87,12 @@ test('设计系统曲率双轨联动：圆角矩形统一配对 --dsh-corner-sha
     assert.match(computerCss, selector)
   }
 
-  // 50% 正圆与 999px 胶囊（涟漪、完成徽标、关闭圆钮、行内徽章、骨架槽）永久锁死 round
+  // 50% 正圆与 999px 胶囊（涟漪、完成徽标、关闭圆钮、行内徽章）永久锁死 round
   for (const selector of [
     /\.cp-ripple\s*\{[^}]*border-radius:\s*50%;[^}]*corner-shape:\s*round;/s,
     /\.cp-done\s*\{[^}]*border-radius:\s*50%;[^}]*corner-shape:\s*round;/s,
     /\.cp-zoom-close\s*\{[^}]*border-radius:\s*50%;[^}]*corner-shape:\s*round;/s,
     /\.cp-cfg-badge\s*\{[^}]*border-radius:\s*999px;[^}]*corner-shape:\s*round;/s,
-    /\.cp-cfg-skeleton\s*\{[^}]*border-radius:\s*999px;[^}]*corner-shape:\s*round;/s,
   ]) {
     assert.match(computerCss, selector)
   }
