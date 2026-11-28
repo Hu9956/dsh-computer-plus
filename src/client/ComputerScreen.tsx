@@ -133,7 +133,7 @@ function Frame({ className, url, label, active, done, showCursor, status, corner
       {/* 完成徽标贴外框右下角：竖窗口（计算器）两边有留白，徽标落在留白里，不盖住应用的按钮 */}
       {done && (
         <span className="cp-done" role="img" aria-label="已完成">
-          <CheckIcon size={13} inline={false} />
+          <CheckIcon size={14} inline={false} />
         </span>
       )}
       {showCursor && area !== undefined && status.point !== null && active && (

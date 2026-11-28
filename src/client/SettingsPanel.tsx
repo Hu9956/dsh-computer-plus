@@ -6,6 +6,7 @@ import {
   Card,
   CardRow,
   CheckIcon,
+  SettingsIcon,
   EmptyState,
   LoadingState,
   Modal,
@@ -188,15 +189,6 @@ function AppBadge({ name, icon, version }: { name: string, icon?: string, versio
   )
 }
 
-function GearIcon() {
-  return (
-    <svg className="cp-cfg-gear" viewBox="0 0 16 16" width={13} height={13} aria-hidden="true">
-      <path d="M8 10.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4Z" />
-      <path d="M13.2 8a5.2 5.2 0 0 0-.08-.88l1.28-1-.95-1.64-1.52.5a5.3 5.3 0 0 0-1.52-.88l-.28-1.6h-1.9l-.28 1.6c-.55.2-1.06.5-1.52.88l-1.52-.5-.95 1.64 1.28 1a5.3 5.3 0 0 0 0 1.76l-1.28 1 .95 1.64 1.52-.5c.46.38.97.68 1.52.88l.28 1.6h1.9l.28-1.6c.55-.2 1.06-.5 1.52-.88l1.52.5.95-1.64-1.28-1c.05-.29.08-.58.08-.88Z" />
-    </svg>
-  )
-}
-
 export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summary' | 'page', lang?: 'zh' | 'en' }) {
   const lang = detectLang(propLang)
   const t = COPY[lang]
@@ -315,8 +307,8 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
         data-granted={granted === true ? '' : undefined}
         loading={busyKey === key}
         disabled={busyKey !== null}
-        icon={granted === true ? <CheckIcon size={13} inline={false} /> : undefined}
-        trailingIcon={<GearIcon />}
+        icon={granted === true ? <CheckIcon size={14} inline={false} /> : undefined}
+        trailingIcon={<SettingsIcon size={14} inline={false} className="cp-cfg-gear" />}
         onClick={() => void runAction(key, async () => {
           setSetup(await postJson<SetupState>('/setup', { action: 'open-settings', pane }))
         })}
@@ -364,7 +356,7 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
                 <Skeleton shape="pill" width={96} style={{ flex: 'none' }} />
               ) : driverInstalled ? (
                 <Badge variant="ok">
-                  <CheckIcon size={12} inline={false} />
+                  <CheckIcon size={14} inline={false} />
                   <span>{t.installedBadge}</span>
                 </Badge>
               ) : (

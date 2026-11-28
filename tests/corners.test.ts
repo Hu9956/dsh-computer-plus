@@ -261,7 +261,7 @@ test('@kewen/dsh-ui v0.2.0 原语接入与独立打包验证：StateDot、Card�
     enabled: false,
     useProjection: () => ({ pid: 7, windowId: 9, appName: '计算器', tool: 'computer_click', active: true, at: 10 }),
   }))
-  assert.match(groupHtml, /dsh-sdot-spin/, '操控中渲染旋转 StateDot')
+  assert.match(groupHtml, /dsh-spinner dsh-spinner-xs is-brand/, '操控中渲染统一旋转 Spinner')
   assert.match(groupHtml, /计算器/)
   assert.match(groupHtml, /操控中/)
   assert.match(groupHtml, /cp-screen/)

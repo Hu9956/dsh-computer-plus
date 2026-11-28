@@ -10,11 +10,6 @@ export const computerCss = `
   width: 16px;
   height: 16px;
   flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 /* 应用图标：彩色原图，和线条图标同占 16 格；macOS 图标自带留白，略放一点视觉等大 */
 .hs-info-ico .cp-app-icon {
@@ -321,11 +316,6 @@ export const computerCss = `
   color: var(--dsh-state-ok-text, var(--dsw-alias-state-success-primary));
 }
 .cp-cfg-gear {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
   opacity: .72;
 }
 .cp-cfg-hint {

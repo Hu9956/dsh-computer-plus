@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { StateDot } from '@kewen/dsh-ui'
+import { MonitorIcon, StateDot } from '@kewen/dsh-ui'
 import { ComputerScreen } from './ComputerScreen'
 import { COMPUTER_PROJECTION, appIconUrl, appName, appStatus, asComputerTarget, statusDotState } from './computer'
 
@@ -28,7 +28,7 @@ export function ComputerGroup({ sessionId, enabled, useProjection }: ComputerGro
         <span className="hs-info-ico" aria-hidden="true">
           {icon !== undefined && icon !== broken
             ? <img className="cp-app-icon" src={icon} alt="" width={16} height={16} onError={() => setBroken(icon)} />
-            : <MonitorIcon />}
+            : <MonitorIcon size={16} inline={false} className="cp-ic" />}
         </span>
         <span className="hs-info-text cp-app-name" title={name}>{name}</span>
         <StateDot
@@ -40,14 +40,5 @@ export function ComputerGroup({ sessionId, enabled, useProjection }: ComputerGro
       </div>
       <ComputerScreen sessionId={sessionId} target={target} enabled={enabled} />
     </>
-  )
-}
-
-function MonitorIcon() {
-  return (
-    <svg className="cp-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-      <rect x="2" y="2.75" width="12" height="8.5" rx="1.75" />
-      <path d="M5.75 13.5h4.5M8 11.25v2.25" />
-    </svg>
   )
 }
