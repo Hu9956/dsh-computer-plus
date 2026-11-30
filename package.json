@@ -1,6 +1,6 @@
 {
   "name": "@kewen/dsh-computer-plus",
-  "version": "0.2.11",
+  "version": "0.2.12",
   "repository": {
     "type": "git",
     "url": "https://github.com/Hu9956/dsh-computer-plus.git"
@@ -21,8 +21,8 @@
   },
   "dsh": {
     "meta": {
-      "title": "电脑操控 Plus",
-      "description": "让 Agent 在后台操控 macOS 桌面应用，不抢鼠标与窗口焦点；支持逐应用安全授权、前台借用胶囊提醒与一键引导配置（仅 macOS）。"
+      "title": "【能力】电脑操控",
+      "description": "让 AI 在后台操控 macOS 桌面应用，不抢鼠标与窗口焦点；支持逐应用安全授权、前台借用胶囊提醒与一键引导配置（仅 macOS）。"
     },
     "bundle": {
       "patch": "./cordis.patch.yml"
