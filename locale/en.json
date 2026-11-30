@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "[Capability] Computer Control",
+    "description": "Background macOS desktop app automation with per-app authorization and non-intrusive focus control."
+  }
+}

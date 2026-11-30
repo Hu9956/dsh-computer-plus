@@ -1,6 +1,6 @@
 {
   "name": "@kewen/dsh-computer-plus",
-  "version": "0.2.12",
+  "version": "0.2.13",
   "repository": {
     "type": "git",
     "url": "https://github.com/Hu9956/dsh-computer-plus.git"
@@ -17,7 +17,8 @@
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
     "./package.json": "./package.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
   },
   "dsh": {
     "meta": {
@@ -65,7 +66,8 @@
     "assets/computer-stream",
     "assets/computer-stream.swift",
     "README.md",
-    "icon.svg"
+    "icon.svg",
+    "locale/"
   ],
   "devDependencies": {
     "@deepseek-ai/cordis": "4.0.4",
