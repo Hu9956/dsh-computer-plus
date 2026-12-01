@@ -28,7 +28,7 @@ export function ComputerGroup({ sessionId, enabled, useProjection }: ComputerGro
         <span className="hs-info-ico" aria-hidden="true">
           {icon !== undefined && icon !== broken
             ? <img className="cp-app-icon" src={icon} alt="" width={16} height={16} onError={() => setBroken(icon)} />
-            : <MonitorIcon size={16} inline={false} className="cp-ic" />}
+            : <MonitorIcon size={16} inline={false} />}
         </span>
         <span className="hs-info-text cp-app-name" title={name}>{name}</span>
         <StateDot

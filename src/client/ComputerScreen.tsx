@@ -1,6 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { CheckIcon, CloseIcon, IconButton, isImeComposing } from '@kewen/dsh-ui'
+import {
+  CheckIcon,
+  CloseIcon,
+  IconButton,
+  OverlayParentContext,
+  acquireModalInert,
+  isImeComposing,
+  useOverlayLayer,
+} from '@kewen/dsh-ui'
 import {
   appName,
   contentRect,
@@ -133,7 +141,7 @@ function Frame({ className, url, label, active, done, showCursor, status, corner
       {/* 完成徽标贴外框右下角：竖窗口（计算器）两边有留白，徽标落在留白里，不盖住应用的按钮 */}
       {done && (
         <span className="cp-done" role="img" aria-label="已完成">
-          <CheckIcon size={14} inline={false} />
+          <CheckIcon size={onOpen === undefined ? 18 : 14} inline={false} />
         </span>
       )}
       {showCursor && area !== undefined && status.point !== null && active && (
@@ -160,40 +168,50 @@ function Frame({ className, url, label, active, done, showCursor, status, corner
 
 /**
  * 放大层：铺满 DSH 窗口、背景压暗，画面居中按比例放到最大。
- * Esc 在捕获阶段先拦下（并 preventDefault），对话信息面板「按 Esc 收起」看到 defaultPrevented 就不动，只关放大。
- * 挂在 body 下：面板「点外面关」只认主界面里的点击，点放大层不会把面板一起关掉。
+ * 接入 @kewen/dsh-ui overlay-stack（动态层级 + LIFO Esc + 中文输入法守卫）与 acquireModalInert（锁定背景兄弟节点焦点），
+ * 挂在 body 下使面板「点外面关」不会误关信息面板。
  */
 function ZoomView({ label, onClose, children }: { label: string, onClose: () => void, children: ReactNode }) {
+  const dialogRef = useRef<HTMLDivElement>(null)
   const close = useRef<HTMLButtonElement>(null)
   const closeRef = useRef(onClose)
   closeRef.current = onClose
+
+  const { layerId, zIndex } = useOverlayLayer({
+    open: true,
+    tier: 'modal',
+    containsNode: (node) => dialogRef.current?.contains(node) ?? false,
+    onEscape: () => {
+      closeRef.current()
+    },
+  })
+
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
+    const releaseInert = acquireModalInert(document, dialogRef.current)
     close.current?.focus()
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || isImeComposing(event)) return
-      event.preventDefault()
-      event.stopPropagation()
-      closeRef.current()
-    }
-    document.addEventListener('keydown', onKey, true)
     return () => {
-      document.removeEventListener('keydown', onKey, true)
+      releaseInert()
       previous?.focus?.()
     }
   }, [])
+
   return (
-    <div
-      className="cp-zoom"
-      role="dialog"
-      aria-modal="true"
-      aria-label={label}
-      onClick={(event) => { if (event.target === event.currentTarget) onClose() }}
-    >
-      {children}
-      <IconButton ref={close} size="md" className="cp-zoom-close" aria-label="关闭放大" onClick={onClose}>
-        <CloseIcon size={16} inline={false} />
-      </IconButton>
-    </div>
+    <OverlayParentContext.Provider value={layerId}>
+      <div
+        ref={dialogRef}
+        className="cp-zoom"
+        style={{ zIndex }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        onClick={(event) => { if (event.target === event.currentTarget) onClose() }}
+      >
+        {children}
+        <IconButton ref={close} size="md" className="cp-zoom-close" aria-label="关闭放大" onClick={onClose}>
+          <CloseIcon size={16} inline={false} />
+        </IconButton>
+      </div>
+    </OverlayParentContext.Provider>
   )
 }

@@ -103,6 +103,13 @@ test('设计系统曲率双轨联动：圆角矩形统一配对 --dsh-corner-sha
   assert.doesNotMatch(computerCss, /will-change:\s*(?:opacity|transform)/)
   assert.doesNotMatch(computerCss, /\.cp-screen\[data-has-frame\]\s*\{[^}]*overflow:\s*(?:hidden|clip)/s)
   assert.match(computerCss, /\.cp-screen-clip\s*\{[^}]*corner-shape:\s*round;\s*overflow:\s*clip;/s)
+
+  // v0.2.25 图标宪法与浮层栈纪律：禁 CSS 覆写 .cp-done > svg / .cp-ic，禁硬编码超大 z-index，等宽字体走统一 DSH_CODE_FONT_STACK
+  assert.doesNotMatch(computerCss, /\.cp-done\s*>\s*svg/)
+  assert.doesNotMatch(computerCss, /\.cp-ic\s*\{/)
+  assert.doesNotMatch(computerCss, /\.cp-cfg-gear\s*\{/)
+  assert.doesNotMatch(computerCss, /z-index:\s*2147483000/)
+  assert.match(computerCss, /"SF Mono", "JetBrains Mono"/)
 })
 
 test('客户端源码零字符/emoji 勾选叉号图标，产物 lib/client.js 零外部 @kewen/dsh-ui 依赖', () => {
@@ -291,12 +298,29 @@ test('@kewen/dsh-ui v0.2.0 原语接入与独立打包验证：StateDot、Card�
   assert.match(approvalHtml, /hs-btn-primary/, '始终允许采用胶囊 primary')
   assert.match(approvalHtml, /风险提示/, '支持查看电脑操控风险提示 Modal 入口')
 
+  const groupIdleHtml = renderToStaticMarkup(createElement(ComputerGroupComp, {
+    sessionId: 's-idle',
+    enabled: false,
+    useProjection: () => undefined,
+  }))
+  assert.match(groupIdleHtml, /stroke-width="1\.5"/, '16px MonitorIcon 遵循 dsh-ui v0.2.25 1.00px 线粗 (24/16=1.5)')
+
   const settingsHtml = renderToStaticMarkup(createElement(BoundSettingsComp, { view: 'page' }))
   assert.match(settingsHtml, /dsh-card/, '设置页采用 Card 承载')
   assert.match(settingsHtml, /dsh-card-row/, '设置行采用 CardRow 承载')
   assert.match(settingsHtml, /hs-fb-switch/, '光标涟漪开关采用 StandaloneSwitch')
   assert.match(settingsHtml, /dsh-loading/, '应用授权加载态采用 LoadingState')
+  assert.match(settingsHtml, /stroke-width="1\.7"/, '14px RefreshIcon 遵循 dsh-ui v0.2.25 1.00px 线粗 (24/14=1.7)')
+  assert.match(settingsHtml, /height:28px/, 'Skeleton 占位胶囊与 28px sm 按钮等高防跳动')
   assert.doesNotMatch(settingsHtml, /[✓✕✗✔✖]/u, '零字符勾选或叉号')
+
+  const screenSrc = readFileSync(new URL('../src/client/ComputerScreen.tsx', import.meta.url), 'utf8')
+  assert.match(screenSrc, /\buseOverlayLayer\b/, 'ZoomView 接入 overlay-stack 统一层级与 LIFO Esc')
+  assert.match(screenSrc, /\bacquireModalInert\b/, 'ZoomView 锁定背景兄弟节点 inert 焦点陷阱')
+
+  const settingsSrc = readFileSync(new URL('../src/client/SettingsPanel.tsx', import.meta.url), 'utf8')
+  assert.match(settingsSrc, /\bMiddleTruncate\b/, '长应用 ID / 路径采用 MiddleTruncate 中部截断')
+  assert.match(settingsSrc, /<Toast\b/, '操作反馈采用 dsh-ui 双轨 Toast')
 
   disposeEffect?.()
 })

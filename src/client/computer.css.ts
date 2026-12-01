@@ -1,16 +1,13 @@
+import { DSH_CODE_FONT_STACK } from '@kewen/dsh-ui'
+
 /**
- * 电脑操控 Plus 客户端样式（基于 @kewen/dsh-ui v0.2.0 语义表面、单阶差与曲率双轨联动）：
+ * 电脑操控 Plus 客户端样式（基于 @kewen/dsh-ui v0.2.25 语义表面、1.00px 统一图标宪法与曲率双轨联动）：
  * - 对话信息面板行（.hs-info-row / .hs-info-ico / .hs-info-text / .hs-info-note）复用 dsh-harness-plus 面板骨架；
  * - 圆角矩形统一配对 corner-shape: var(--dsh-corner-shape, var(--dsw-corner-shape, round))，随 Harness Plus 开启/关闭在标准同心圆弧与宿主超椭圆间实时联动；
  * - 正圆（50%）与全圆弧胶囊（999px）永久锁定 corner-shape: round；
  * - 所有 UI 色彩严走 --dsw-alias-* / --dsh-* 语义变量，100% :hover 包裹于 @media (hover: hover)。
  */
 export const computerCss = `
-.cp-ic {
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
 /* 应用图标：彩色原图，和线条图标同占 16 格；macOS 图标自带留白，略放一点视觉等大 */
 .hs-info-ico .cp-app-icon {
   display: block;
@@ -145,25 +142,20 @@ export const computerCss = `
   corner-shape: round;
   background: var(--dsw-alias-state-success-primary);
   color: var(--dsh-solid-on-color, var(--dsw-alias-label-primary-foreground));
-  box-shadow: 0 0 0 1.5px var(--dsw-alias-bg-layer-1), 0 2px 6px rgb(0 0 0 / .28);
+  box-shadow: 0 0 0 1.5px var(--dsw-alias-bg-layer-1), var(--dsw-elevation-soft);
   pointer-events: none;
   animation: cp-done-in var(--dsh-dur-expand, 220ms) var(--dsh-ease-out, cubic-bezier(.22, 1, .36, 1));
-}
-.cp-done > svg {
-  width: 13px;
-  height: 13px;
-  stroke-width: 2.2;
 }
 @keyframes cp-done-in {
   from { transform: scale(.4); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
 
-/* 放大查看：零模糊压暗遮罩 + 16px 双轨圆角视口，画面居中按比例放到最大 */
+/* 放大查看：零模糊压暗遮罩 + 16px 双轨圆角视口，层级由 @kewen/dsh-ui overlay-stack 动态分配 */
 .cp-zoom {
   position: fixed;
   inset: 0;
-  z-index: 2147483000;
+  z-index: 1200;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -196,11 +188,7 @@ export const computerCss = `
 .cp-zoom-frame .cp-done {
   width: 32px;
   height: 32px;
-  box-shadow: 0 0 0 2px var(--dsw-alias-bg-layer-1), 0 3px 10px rgb(0 0 0 / .35);
-}
-.cp-zoom-frame .cp-done > svg {
-  width: 20px;
-  height: 20px;
+  box-shadow: 0 0 0 2px var(--dsw-alias-bg-layer-1), var(--dsw-elevation-panel);
 }
 .cp-zoom-frame .cp-cursor > svg {
   width: 22px;
@@ -218,7 +206,12 @@ export const computerCss = `
   color: var(--dsw-alias-label-primary);
   box-shadow: var(--dsw-elevation-panel);
 }
+button.hs-ibtn.cp-zoom-close {
+  background: var(--dsh-surface-floating);
+  color: var(--dsw-alias-label-primary);
+}
 @media (hover: hover) {
+  button.hs-ibtn.cp-zoom-close:hover:not(:disabled),
   .cp-zoom-close:hover:not(:disabled) {
     background: var(--dsw-alias-interactive-bg-hover-solid, var(--dsh-surface-card));
   }
@@ -305,7 +298,7 @@ export const computerCss = `
   min-width: 0;
   overflow-x: auto;
   white-space: nowrap;
-  font-family: var(--ds-font-family-code, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--ds-font-family-code, ${DSH_CODE_FONT_STACK});
   font-size: var(--dsh-text-xs, 11px);
   color: var(--dsw-alias-label-primary);
 }
@@ -314,9 +307,6 @@ export const computerCss = `
 }
 .cp-cfg-action[data-granted] {
   color: var(--dsh-state-ok-text, var(--dsw-alias-state-success-primary));
-}
-.cp-cfg-gear {
-  opacity: .72;
 }
 .cp-cfg-hint {
   margin: 0;
@@ -384,13 +374,10 @@ export const computerCss = `
   white-space: nowrap;
 }
 .cp-cfg-app-id {
-  font-family: var(--ds-font-family-code, monospace);
+  font-family: var(--ds-font-family-code, ${DSH_CODE_FONT_STACK});
   font-size: var(--dsh-text-xs, 11px);
   font-weight: 400;
   color: var(--dsw-alias-label-tertiary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* 兜底审批卡片（当宿主未提供 conversation.approval.card 工厂插槽时由 Card + Button + Modal 承载） */

@@ -6,13 +6,19 @@ import {
   Card,
   CardRow,
   CheckIcon,
-  SettingsIcon,
+  CopyIcon,
   EmptyState,
   LoadingState,
+  MiddleTruncate,
   Modal,
+  RefreshIcon,
+  SettingsIcon,
   Skeleton,
   StandaloneSwitch,
   StateDot,
+  Toast,
+  type ToastData,
+  type ToastTone,
 } from '@kewen/dsh-ui'
 import { BASE, setCursorOverlay, useCursorOverlay } from './computer'
 
@@ -96,6 +102,8 @@ const COPY = {
     closeBtn: '关闭',
     retryApprovalBtn: '允许再次询问',
     refreshBtn: '重新检测',
+    noticeRefreshed: '已刷新环境与权限状态',
+    noticeCopied: '安装命令已复制',
     noticeRevoked: '已撤销该应用的访问权限',
     noticeRetryAllowed: '已清除拒绝记录，下次访问该应用时将重新询问',
     noticeRequested: '若未弹出系统授权框，请在刚打开的「系统设置」列表中打开对应开关',
@@ -143,6 +151,8 @@ const COPY = {
     closeBtn: 'Close',
     retryApprovalBtn: 'Allow asking again',
     refreshBtn: 'Check again',
+    noticeRefreshed: 'Environment and permissions refreshed',
+    noticeCopied: 'Install command copied',
     noticeRevoked: 'Application access revoked',
     noticeRetryAllowed: 'The next attempt on this application will ask again',
     noticeRequested: 'Follow the toggle in System Settings to finish granting access',
@@ -196,13 +206,21 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
   const [setup, setSetup] = useState<SetupState | null>(null)
   const [perms, setPerms] = useState<PermissionsState | null>(null)
   const [busyKey, setBusyKey] = useState<string | null>(null)
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [toast, setToast] = useState<ToastData | null>(null)
   const [copied, setCopied] = useState(false)
   const [revokeTarget, setRevokeTarget] = useState<AppGrantItem | null>(null)
   const mounted = useRef(true)
+  const toastSeq = useRef(0)
 
-  const refresh = useCallback(async () => {
+  const pushToast = useCallback((message: string, tone: ToastTone = 'info') => {
+    toastSeq.current += 1
+    setToast({ id: toastSeq.current, message, tone })
+  }, [])
+
+  const refresh = useCallback(async (manual = false) => {
+    if (manual) setRefreshing(true)
     try {
       const [sRes, pRes] = await Promise.all([
         fetch(`${BASE}/setup`, { credentials: 'same-origin', cache: 'no-store' }),
@@ -211,17 +229,22 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
       if (!mounted.current) return
       if (sRes.ok) setSetup(await sRes.json() as SetupState)
       if (pRes.ok) setPerms(await pRes.json() as PermissionsState)
-      if (sRes.ok && pRes.ok) setError(null)
+      if (sRes.ok && pRes.ok) {
+        setError(null)
+        if (manual) pushToast(t.noticeRefreshed, 'ok')
+      }
     } catch (err) {
       if (mounted.current) setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      if (manual && mounted.current) setRefreshing(false)
     }
-  }, [])
+  }, [pushToast, t.noticeRefreshed])
 
   useEffect(() => {
     mounted.current = true
     if (view !== 'page') return () => { mounted.current = false }
-    void refresh()
-    const onFocus = () => { void refresh() }
+    void refresh(false)
+    const onFocus = () => { void refresh(false) }
     window.addEventListener('focus', onFocus)
     return () => {
       mounted.current = false
@@ -231,14 +254,13 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
 
   if (view === 'summary') return null
 
-  const runAction = async (key: string, work: () => Promise<void>, okNote?: string) => {
+  const runAction = async (key: string, work: () => Promise<void>, okNote?: string, okTone: ToastTone = 'ok') => {
     if (busyKey !== null) return
     setBusyKey(key)
     setError(null)
-    setNotice(null)
     try {
       await work()
-      if (mounted.current && okNote) setNotice(okNote)
+      if (mounted.current && okNote) pushToast(okNote, okTone)
     } catch (err) {
       if (mounted.current) setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -249,7 +271,9 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
   const copyCommand = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       void navigator.clipboard.writeText(INSTALL_SNIPPET).then(() => {
+        if (!mounted.current) return
         setCopied(true)
+        pushToast(t.noticeCopied, 'ok')
         setTimeout(() => { if (mounted.current) setCopied(false) }, 1800)
       }).catch(() => {})
     }
@@ -275,7 +299,7 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
     target: 'driver-accessibility' | 'driver-screen' | 'host-screen',
     pane: 'accessibility' | 'screenRecording',
   ) => {
-    if (setup === null) return <Skeleton shape="pill" width={96} style={{ flex: 'none' }} />
+    if (setup === null) return <Skeleton shape="pill" width={108} height={28} style={{ flex: 'none' }} />
     if (needDriver && !driverInstalled) {
       return (
         <Button size="sm" variant="toolbar" className="cp-cfg-action" disabled>
@@ -293,7 +317,7 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
           disabled={busyKey !== null}
           onClick={() => void runAction(key, async () => {
             setSetup(await postJson<SetupState>('/setup', { action: 'request-permission', target }))
-          }, t.noticeRequested)}
+          }, t.noticeRequested, 'info')}
         >
           {t.requestBtn}
         </Button>
@@ -308,7 +332,7 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
         loading={busyKey === key}
         disabled={busyKey !== null}
         icon={granted === true ? <CheckIcon size={14} inline={false} /> : undefined}
-        trailingIcon={<SettingsIcon size={14} inline={false} className="cp-cfg-gear" />}
+        trailingIcon={<SettingsIcon size={14} inline={false} tone="tertiary" />}
         onClick={() => void runAction(key, async () => {
           setSetup(await postJson<SetupState>('/setup', { action: 'open-settings', pane }))
         })}
@@ -335,8 +359,10 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
           <Button
             size="sm"
             variant="toolbar"
-            disabled={busyKey !== null}
-            onClick={() => void refresh()}
+            icon={<RefreshIcon size={14} inline={false} />}
+            loading={refreshing}
+            disabled={busyKey !== null || refreshing}
+            onClick={() => void refresh(true)}
           >
             {t.refreshBtn}
           </Button>
@@ -353,7 +379,7 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
             description={driverInstalled ? t.driverReadyDesc : t.driverMissingDesc}
             action={
               setup === null ? (
-                <Skeleton shape="pill" width={96} style={{ flex: 'none' }} />
+                <Skeleton shape="pill" width={108} height={28} style={{ flex: 'none' }} />
               ) : driverInstalled ? (
                 <Badge variant="ok">
                   <CheckIcon size={14} inline={false} />
@@ -378,7 +404,12 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
             {setup !== null && !driverInstalled && (
               <div className="cp-cfg-cmd">
                 <code>{INSTALL_SNIPPET}</code>
-                <Button size="sm" variant="toolbar" onClick={copyCommand}>
+                <Button
+                  size="sm"
+                  variant="toolbar"
+                  icon={copied ? <CheckIcon size={14} inline={false} /> : <CopyIcon size={14} inline={false} />}
+                  onClick={copyCommand}
+                >
                   {copied ? t.copiedCmd : t.copyCmd}
                 </Button>
               </div>
@@ -495,8 +526,9 @@ export function SettingsPanel({ view = 'page', lang: propLang }: { view?: 'summa
         )}
       </section>
 
-      {notice && <Banner tone="info">{notice}</Banner>}
       {error && <Banner tone="error">{error}</Banner>}
+
+      <Toast toast={toast} onDone={() => setToast(null)} />
 
       <Modal
         open={revokeTarget !== null}
@@ -560,7 +592,13 @@ function AppListGroup({
                       <strong>{app.name}</strong>
                       <Badge variant={badgeVariant}>{badgeText}</Badge>
                     </span>
-                    {subtitle && <span className="cp-cfg-app-id">{subtitle}</span>}
+                    {subtitle && (
+                      <MiddleTruncate
+                        text={subtitle}
+                        boundaries={['slash', 'dot']}
+                        className="cp-cfg-app-id"
+                      />
+                    )}
                   </span>
                 </span>
               )}
